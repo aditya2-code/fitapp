@@ -118,7 +118,7 @@ const Layout = ({ children }) => {
                                 {user?.name}
                             </p>
                             <p className="text-slate-500 text-xs truncate">
-                                {user?.email}
+                                {user?.isGuest ? 'Guest account' : user?.email}
                             </p>
                         </div>
                     </div>

@@ -4,7 +4,7 @@ import axios from 'axios';
 const API_URL = 'https://fitapp-mp4z.onrender.com/api';
 
 const axiosInstance = axios.create({
-    baseURL: API_URL,
+    baseURL: process.env.REACT_APP_API_URL || 'http://localhost:5000/api',
     headers: { 'Content-Type': 'application/json' },
 });
 

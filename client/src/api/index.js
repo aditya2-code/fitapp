@@ -2,9 +2,10 @@ import axiosInstance from './axiosConfig';
 
 // ── Auth ───────────────────────────────────────────────────────
 export const authAPI = {
-    register: (data)   => axiosInstance.post('/auth/register', data),
-    login:    (data)   => axiosInstance.post('/auth/login', data),
-    getMe:    ()       => axiosInstance.get('/auth/me'),
+    register: (data) => axiosInstance.post('/auth/register', data),
+    login:    (data) => axiosInstance.post('/auth/login', data),
+    guest:    (name) => axiosInstance.post('/auth/guest', { name }),
+    getMe:    ()     => axiosInstance.get('/auth/me'),
 };
 
 // ── Users ──────────────────────────────────────────────────────

@@ -45,8 +45,18 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: '',          // Firebase token, added in Phase 8
     },
+    // ── Guest accounts ─────────────────────────────────
+    isGuest: {
+      type:    Boolean,
+      default: false,
+    },
+    guestExpiresAt: {
+      type: Date,          // only set for guests
+    },
   },
   { timestamps: true }
 );
-
+// MongoDB deletes a guest automatically once guestExpiresAt passes.
+// Regular users have no guestExpiresAt, so they are never affected.
+userSchema.index({ guestExpiresAt: 1 }, { expireAfterSeconds: 0 });
 module.exports = mongoose.model('User', userSchema);
