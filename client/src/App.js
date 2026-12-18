@@ -3,9 +3,11 @@ import Layout from './components/common/Layout';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import ProtectedRoute from './components/common/ProtectedRoute';
 
-// Auth pages
+// Auth & Public pages
+import LandingPage  from './pages/LandingPage';
 import LoginPage    from './pages/Auth/LoginPage';
 import RegisterPage from './pages/Auth/RegisterPage';
 
@@ -20,19 +22,23 @@ import NotificationsPage from './pages/Notifications/NotificationsPage';
 
 function App() {
     return (
-        <AuthProvider>
-            <Router>
-                {/* Global toast notifications */}
-                <Toaster
-                    position="top-right"
-                    toastOptions={{
-                        style: {
-                            background: '#1e293b',
-                            color:      '#f1f5f9',
-                            border:     '1px solid #334155',
-                        },
-                    }}
-                />
+        <ThemeProvider>
+            <AuthProvider>
+                <Router>
+                    {/* Global toast notifications */}
+                    <Toaster
+                        position="top-right"
+                        toastOptions={{
+                            style: {
+                                background: 'var(--btn-bg)',
+                                color:      'var(--btn-text)',
+                                border:     '1px solid var(--border-hairline)',
+                                fontSize:   '13px',
+                                borderRadius: '9999px',
+                                padding:    '10px 18px',
+                            },
+                        }}
+                    />
 
                 <Routes>
                     {/* ── Public Routes ──────────────────── */}
@@ -76,12 +82,13 @@ function App() {
                         </ProtectedRoute>
                     }/>
 
-                    {/* ── Default redirect ───────────────── */}
-                    <Route path="/"  element={<Navigate to="/dashboard" replace />} />
+                    {/* ── Public Landing & Default redirect ── */}
+                    <Route path="/"  element={<LandingPage />} />
                     <Route path="*"  element={<Navigate to="/dashboard" replace />} />
-                </Routes>
-            </Router>
-        </AuthProvider>
+                    </Routes>
+                </Router>
+            </AuthProvider>
+        </ThemeProvider>
     );
 }
 

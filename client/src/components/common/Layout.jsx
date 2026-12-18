@@ -1,23 +1,26 @@
-import { useState, useEffect }     from 'react';
-import { NavLink, useNavigate }    from 'react-router-dom';
-import { useAuth }                 from '../../context/AuthContext';
-import { notificationAPI }         from '../../api';
-import toast                       from 'react-hot-toast';
+import { useState, useEffect }               from 'react';
+import { NavLink, useNavigate, useLocation }   from 'react-router-dom';
+import { useAuth }                           from '../../context/AuthContext';
+import { notificationAPI }                   from '../../api';
+import EditorialFooter                       from './EditorialFooter';
+import ThemeToggle                           from './ThemeToggle';
+import toast                                 from 'react-hot-toast';
 
 const NAV_ITEMS = [
-    { path: '/dashboard',     label: 'Dashboard',     icon: '🏠' },
-    { path: '/feed',          label: 'Activity Feed', icon: '📰' },
-    { path: '/workouts',      label: 'Workouts',      icon: '💪' },
-    { path: '/nutrition',     label: 'Nutrition',     icon: '🥗' },
-    { path: '/challenges',    label: 'Challenges',    icon: '🏆' },
-    { path: '/notifications', label: 'Notifications', icon: '🔔' },
+    { path: '/dashboard',     label: 'Dashboard'     },
+    { path: '/workouts',      label: 'Workouts'      },
+    { path: '/nutrition',     label: 'Nutrition'     },
+    { path: '/feed',          label: 'Feed'          },
+    { path: '/challenges',    label: 'Challenges'    },
+    { path: '/notifications', label: 'Notifications' },
 ];
 
 const Layout = ({ children }) => {
-    const [sidebarOpen,  setSidebarOpen]  = useState(false);
-    const [unreadCount,  setUnreadCount]  = useState(0);
-    const { user, logout }               = useAuth();
-    const navigate                       = useNavigate();
+    const [drawerOpen,  setDrawerOpen]  = useState(false);
+    const [unreadCount, setUnreadCount] = useState(0);
+    const { user, logout }              = useAuth();
+    const navigate                      = useNavigate();
+    const location                      = useLocation();
 
     // ── Fetch unread notification count ───────────────────────
     useEffect(() => {
@@ -31,11 +34,14 @@ const Layout = ({ children }) => {
         };
 
         fetchUnread();
-
-        // Poll every 30 seconds for new notifications
         const interval = setInterval(fetchUnread, 30000);
         return () => clearInterval(interval);
     }, []);
+
+    // Close drawer on route change
+    useEffect(() => {
+        setDrawerOpen(false);
+    }, [location.pathname]);
 
     const handleLogout = () => {
         logout();
@@ -44,135 +50,200 @@ const Layout = ({ children }) => {
     };
 
     return (
-        <div className="min-h-screen bg-dark flex">
+        <div className="min-h-screen bg-canvas text-ink flex flex-col">
 
-            {/* ── Sidebar ──────────────────────────────────────── */}
-            <aside className={`
-                fixed inset-y-0 left-0 z-50 w-64 bg-card border-r border-border
-                flex flex-col
-                transform transition-transform duration-200
-                ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
-                lg:relative lg:translate-x-0
-            `}>
+            {/* ── Top Utility Header ────────────────────────────── */}
+            <header className="sticky top-0 z-40 bg-card/95 backdrop-blur-md border-b border-border">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
 
-                {/* Logo */}
-                <div className="p-6 border-b border-border flex-shrink-0">
-                    <h1 className="text-2xl font-bold text-primary">FitApp</h1>
-                    <p className="text-slate-500 text-xs mt-1">Track. Connect. Achieve.</p>
-                </div>
-
-                {/* Nav Links */}
-                <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-                    {NAV_ITEMS.map((item) => (
-                        <NavLink
-                            key={item.path}
-                            to={item.path}
-                            onClick={() => setSidebarOpen(false)}
-                            className={({ isActive }) => `
-                                flex items-center gap-3 px-4 py-3 rounded-xl
-                                text-sm font-medium transition
-                                ${isActive
-                                    ? 'bg-primary text-white'
-                                    : 'text-slate-400 hover:bg-dark hover:text-white'
-                                }
-                            `}
+                    {/* Left: Menu Trigger */}
+                    <div className="flex items-center justify-self-start">
+                        <button
+                            onClick={() => setDrawerOpen(true)}
+                            aria-label="Open navigation menu"
+                            className="w-10 h-10 rounded-full border border-border flex flex-col items-center justify-center gap-1 hover:border-ink transition"
                         >
-                            <span>{item.icon}</span>
-                            <span className="flex-1">{item.label}</span>
+                            <span className="w-4 h-[1.5px] bg-ink block" />
+                            <span className="w-4 h-[1.5px] bg-ink block" />
+                        </button>
+                    </div>
 
-                            {/* Unread badge — only on notifications */}
-                            {item.path === '/notifications' && unreadCount > 0 && (
-                                <span className="bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">
+                    {/* Center: Brand Wordmark */}
+                    <button
+                        onClick={() => navigate('/dashboard')}
+                        className="justify-self-center font-display font-extrabold text-lg sm:text-xl tracking-[0.16em] uppercase text-ink hover:opacity-80 transition"
+                    >
+                        FITAPP
+                    </button>
+
+                    {/* Right: Theme Toggle, Notifications, Profile & Logout */}
+                    <div className="flex items-center gap-1.5 sm:gap-2 justify-self-end">
+                        <ThemeToggle />
+
+                        <button
+                            onClick={() => navigate('/notifications')}
+                            aria-label="Notifications"
+                            className="relative h-10 px-2.5 sm:px-3 rounded-full border border-border bg-card flex items-center gap-1.5 text-xs uppercase tracking-[0.12em] hover:border-ink transition"
+                        >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.75" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                            </svg>
+                            {unreadCount > 0 && (
+                                <span className="bg-cta text-cta-ink text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
                                     {unreadCount > 99 ? '99+' : unreadCount}
                                 </span>
                             )}
-                        </NavLink>
-                    ))}
-                </nav>
+                        </button>
 
-                {/* User Profile at Bottom */}
-                <div className="p-4 border-t border-border flex-shrink-0">
-                    <div
-                        className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-dark cursor-pointer transition"
-                        onClick={() => {
-                            navigate(`/profile/${user?._id}`);
-                            setSidebarOpen(false);
-                        }}
-                    >
-                        {/* Avatar */}
-                        {user?.profilePicture ? (
-                            <img
-                                src={user.profilePicture}
-                                alt="avatar"
-                                className="w-9 h-9 rounded-full object-cover flex-shrink-0"
-                            />
-                        ) : (
-                            <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
-                                {user?.name?.charAt(0).toUpperCase()}
-                            </div>
-                        )}
+                        <button
+                            onClick={() => navigate(`/profile/${user?._id}`)}
+                            className="h-10 pl-1.5 pr-1.5 md:pr-3 rounded-full border border-border bg-card flex items-center gap-2 hover:border-ink transition"
+                        >
+                            {user?.profilePicture ? (
+                                <img
+                                    src={user.profilePicture}
+                                    alt="avatar"
+                                    className="w-7 h-7 rounded-full object-cover"
+                                />
+                            ) : (
+                                <div className="w-7 h-7 rounded-full bg-cta text-cta-ink flex items-center justify-center text-xs font-bold">
+                                    {user?.name?.charAt(0).toUpperCase()}
+                                </div>
+                            )}
+                            <span className="hidden md:inline text-xs font-medium uppercase tracking-[0.12em] max-w-[90px] truncate">
+                                {user?.name?.split(' ')[0]}
+                            </span>
+                        </button>
 
-                        {/* Name + Email */}
-                        <div className="flex-1 min-w-0">
-                            <p className="text-white text-sm font-medium truncate">
-                                {user?.name}
-                            </p>
-                            <p className="text-slate-500 text-xs truncate">
-                                {user?.isGuest ? 'Guest account' : user?.email}
-                            </p>
-                        </div>
+                        <button
+                            onClick={handleLogout}
+                            title="Logout"
+                            className="hidden sm:inline-flex h-10 px-3.5 rounded-full border border-border bg-card items-center text-[10px] font-medium uppercase tracking-[0.16em] text-muted hover:text-red-500 hover:border-red-400 transition"
+                        >
+                            Logout
+                        </button>
                     </div>
-
-                    {/* Logout */}
-                    <button
-                        onClick={handleLogout}
-                        className="w-full mt-2 text-left px-4 py-2 text-slate-400 hover:text-red-400 text-sm rounded-xl hover:bg-dark transition"
-                    >
-                        🚪 Logout
-                    </button>
                 </div>
-            </aside>
 
-            {/* Mobile overlay — closes sidebar when tapping outside */}
-            {sidebarOpen && (
-                <div
-                    className="fixed inset-0 z-40 bg-black/50 lg:hidden"
-                    onClick={() => setSidebarOpen(false)}
-                />
+                {/* ── Sub-Header Pill Nav Bar (hidden on mobile) ───── */}
+                <div className="hidden md:block border-t border-border bg-canvas">
+                    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-center">
+                        <nav className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                            {NAV_ITEMS.slice(0, 5).map((item) => (
+                                <NavLink
+                                    key={item.path}
+                                    to={item.path}
+                                    className={({ isActive }) => `
+                                        px-3.5 py-1.5 rounded-full text-[10px] font-medium uppercase tracking-[0.16em]
+                                        border whitespace-nowrap transition
+                                        ${isActive
+                                            ? 'bg-cta border-cta text-cta-ink'
+                                            : 'bg-card border-border text-muted hover:border-ink hover:text-ink'
+                                        }
+                                    `}
+                                >
+                                    {item.label}
+                                </NavLink>
+                            ))}
+                        </nav>
+                    </div>
+                </div>
+            </header>
+
+            {/* ── Slide-Out Navigation Drawer ───────────────────── */}
+            {drawerOpen && (
+                <div className="fixed inset-0 z-50 flex">
+                    <div
+                        className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+                        onClick={() => setDrawerOpen(false)}
+                    />
+                    <aside className="relative z-10 w-80 max-w-[85vw] bg-card border-r border-border flex flex-col justify-between p-6">
+                        <div>
+                            <div className="flex items-center justify-between pb-6 border-b border-border">
+                                <div>
+                                    <h2 className="font-display font-bold text-lg tracking-[0.14em] uppercase">
+                                        FITAPP
+                                    </h2>
+                                    <p className="text-[10px] uppercase tracking-[0.2em] text-muted mt-0.5">
+                                        Track · Connect · Achieve
+                                    </p>
+                                </div>
+                                <button
+                                    onClick={() => setDrawerOpen(false)}
+                                    className="w-8 h-8 rounded-full border border-border flex items-center justify-center text-sm hover:border-ink"
+                                >
+                                    ✕
+                                </button>
+                            </div>
+
+                            <nav className="mt-6 space-y-1.5">
+                                {NAV_ITEMS.map((item, idx) => (
+                                    <NavLink
+                                        key={item.path}
+                                        to={item.path}
+                                        className={({ isActive }) => `
+                                            flex items-center justify-between px-4 py-3 rounded-xl text-xs uppercase tracking-[0.16em] font-medium transition
+                                            ${isActive
+                                                ? 'bg-cta text-cta-ink'
+                                                : 'text-ink hover:bg-stone-soft'
+                                            }
+                                        `}
+                                    >
+                                        <span className="flex items-center gap-3">
+                                            <span className="font-display text-[10px] opacity-60">
+                                                0{idx + 1}
+                                            </span>
+                                            <span>{item.label}</span>
+                                        </span>
+                                        {item.path === '/notifications' && unreadCount > 0 && (
+                                            <span className="bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                                {unreadCount}
+                                            </span>
+                                        )}
+                                    </NavLink>
+                                ))}
+                            </nav>
+                        </div>
+
+                        <div className="pt-6 border-t border-border space-y-3">
+                            <div className="flex items-center justify-between px-1">
+                                <span className="text-[10px] uppercase tracking-[0.18em] text-muted">
+                                    Appearance
+                                </span>
+                                <ThemeToggle />
+                            </div>
+                            <div
+                                onClick={() => navigate(`/profile/${user?._id}`)}
+                                className="flex items-center gap-3 p-3 rounded-xl bg-stone-soft cursor-pointer hover:bg-stone transition"
+                            >
+                                <div className="w-9 h-9 rounded-full bg-cta text-cta-ink flex items-center justify-center font-bold text-sm">
+                                    {user?.name?.charAt(0).toUpperCase()}
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-sm font-medium text-ink truncate">{user?.name}</p>
+                                    <p className="text-[11px] text-muted truncate">
+                                        {user?.isGuest ? 'Guest session' : user?.email}
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                onClick={handleLogout}
+                                className="w-full py-2.5 rounded-full border border-border text-xs uppercase tracking-[0.16em] text-muted hover:text-red-500 hover:border-red-400 transition"
+                            >
+                                Logout
+                            </button>
+                        </div>
+                    </aside>
+                </div>
             )}
 
             {/* ── Main Content ──────────────────────────────────── */}
-            <div className="flex-1 flex flex-col min-w-0">
+            <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                {children}
+            </main>
 
-                {/* Top bar — mobile only */}
-                <header className="lg:hidden flex items-center justify-between p-4 bg-card border-b border-border flex-shrink-0">
-                    <button
-                        onClick={() => setSidebarOpen(true)}
-                        className="text-white text-2xl leading-none"
-                    >
-                        ☰
-                    </button>
-                    <h1 className="text-xl font-bold text-primary">FitApp</h1>
-
-                    {/* Mobile notification badge */}
-                    <button
-                        onClick={() => navigate('/notifications')}
-                        className="relative text-white"
-                    >
-                        🔔
-                        {unreadCount > 0 && (
-                            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                                {unreadCount > 9 ? '9+' : unreadCount}
-                            </span>
-                        )}
-                    </button>
-                </header>
-
-                {/* Page Content */}
-                <main className="flex-1 p-6 overflow-y-auto">
-                    {children}
-                </main>
-            </div>
+            {/* ── Editorial Dark Footer ─────────────────────────── */}
+            <EditorialFooter />
         </div>
     );
 };

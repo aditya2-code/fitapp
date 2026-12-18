@@ -130,10 +130,10 @@ const ProfilePage = () => {
     );
 
     return (
-        <div className="max-w-3xl mx-auto space-y-6">
+        <div className="max-w-4xl mx-auto space-y-8">
 
             {/* Profile Header */}
-            <div className="bg-card border border-border rounded-2xl p-6">
+            <div className="bg-stone border border-border rounded-sm p-6 sm:p-8">
                 <div className="flex flex-col sm:flex-row items-center gap-6">
 
                     {/* Avatar */}
@@ -142,10 +142,10 @@ const ProfilePage = () => {
                             <img
                                 src={profile.profilePicture}
                                 alt="avatar"
-                                className="w-24 h-24 rounded-full object-cover border-2 border-primary"
+                                className="w-24 h-24 rounded-full object-cover border-2 border-ink"
                             />
                         ) : (
-                            <div className="w-24 h-24 rounded-full bg-primary flex items-center justify-center text-white text-3xl font-bold">
+                            <div className="w-24 h-24 rounded-full bg-cta flex items-center justify-center text-cta-ink font-display text-3xl font-bold">
                                 {profile?.name?.charAt(0).toUpperCase()}
                             </div>
                         )}
@@ -154,9 +154,9 @@ const ProfilePage = () => {
                                 <button
                                     onClick={() => fileRef.current.click()}
                                     disabled={uploading}
-                                    className="absolute bottom-0 right-0 bg-primary text-white rounded-full w-7 h-7 flex items-center justify-center text-sm hover:opacity-90"
+                                    className="absolute bottom-0 right-0 bg-card border border-ink text-ink rounded-full w-8 h-8 flex items-center justify-center text-xs hover:bg-cta hover:text-cta-ink transition"
                                 >
-                                    {uploading ? '...' : '📷'}
+                                    {uploading ? '...' : '✎'}
                                 </button>
                                 <input
                                     ref={fileRef}
@@ -171,28 +171,31 @@ const ProfilePage = () => {
 
                     {/* Info */}
                     <div className="flex-1 text-center sm:text-left">
-                        <h1 className="text-2xl font-bold text-white">
+                        <p className="text-[10px] uppercase tracking-[0.2em] text-muted">
+                            ATHLETE DOSSIER
+                        </p>
+                        <h1 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-wide text-ink mt-1">
                             {profile?.name}
                         </h1>
-                        <p className="text-slate-400">{profile?.email}</p>
+                        <p className="text-muted text-xs mt-0.5">{profile?.email}</p>
 
                         {/* Stats */}
-                        <div className="flex gap-6 mt-3 justify-center sm:justify-start">
-                            <div className="text-center">
-                                <p className="text-white font-bold">{posts.length}</p>
-                                <p className="text-slate-400 text-xs">Posts</p>
+                        <div className="flex gap-8 mt-4 justify-center sm:justify-start">
+                            <div>
+                                <p className="font-display text-ink font-bold text-lg">{posts.length}</p>
+                                <p className="text-muted text-[10px] uppercase tracking-[0.16em]">Posts</p>
                             </div>
-                            <div className="text-center">
-                                <p className="text-white font-bold">
+                            <div>
+                                <p className="font-display text-ink font-bold text-lg">
                                     {profile?.followers?.length || 0}
                                 </p>
-                                <p className="text-slate-400 text-xs">Followers</p>
+                                <p className="text-muted text-[10px] uppercase tracking-[0.16em]">Followers</p>
                             </div>
-                            <div className="text-center">
-                                <p className="text-white font-bold">
+                            <div>
+                                <p className="font-display text-ink font-bold text-lg">
                                     {profile?.following?.length || 0}
                                 </p>
-                                <p className="text-slate-400 text-xs">Following</p>
+                                <p className="text-muted text-[10px] uppercase tracking-[0.16em]">Following</p>
                             </div>
                         </div>
                     </div>
@@ -202,17 +205,17 @@ const ProfilePage = () => {
                         {isOwnProfile ? (
                             <button
                                 onClick={() => setEditing(!editing)}
-                                className="bg-primary text-white px-6 py-2 rounded-lg hover:opacity-90 transition"
+                                className="bg-cta text-cta-ink px-6 py-2.5 rounded-full text-[10px] font-semibold uppercase tracking-[0.18em] hover:opacity-85 transition"
                             >
                                 {editing ? 'Cancel' : 'Edit Profile'}
                             </button>
                         ) : (
                             <button
                                 onClick={handleFollow}
-                                className={`px-6 py-2 rounded-lg font-medium transition ${
+                                className={`px-6 py-2.5 rounded-full text-[10px] font-semibold uppercase tracking-[0.18em] transition ${
                                     following
-                                        ? 'bg-dark border border-border text-white hover:border-red-400 hover:text-red-400'
-                                        : 'bg-primary text-white hover:opacity-90'
+                                        ? 'bg-card border border-border text-ink hover:border-red-400 hover:text-red-500'
+                                        : 'bg-cta text-cta-ink hover:opacity-85'
                                 }`}
                             >
                                 {following ? 'Unfollow' : 'Follow'}
@@ -223,9 +226,9 @@ const ProfilePage = () => {
 
                 {/* Edit Form */}
                 {editing && (
-                    <div className="mt-6 border-t border-border pt-6 space-y-4">
+                    <div className="mt-6 border-t border-border/80 pt-6 space-y-4 bg-card p-6 rounded-sm">
                         <div>
-                            <label className="block text-slate-400 text-sm mb-1">
+                            <label className="block text-[10px] uppercase tracking-[0.18em] text-muted mb-1.5">
                                 Name
                             </label>
                             <input
@@ -233,13 +236,13 @@ const ProfilePage = () => {
                                 onChange={(e) =>
                                     setFormData({ ...formData, name: e.target.value })
                                 }
-                                className="w-full bg-dark border border-border rounded-lg px-4 py-2 text-white focus:outline-none focus:border-primary"
+                                className="w-full bg-canvas border border-border rounded-lg px-4 py-2.5 text-sm text-ink focus:border-ink"
                             />
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-slate-400 text-sm mb-1">
+                                <label className="block text-[10px] uppercase tracking-[0.18em] text-muted mb-1.5">
                                     Weight (kg)
                                 </label>
                                 <input
@@ -254,11 +257,11 @@ const ProfilePage = () => {
                                             },
                                         })
                                     }
-                                    className="w-full bg-dark border border-border rounded-lg px-4 py-2 text-white focus:outline-none focus:border-primary"
+                                    className="w-full bg-canvas border border-border rounded-lg px-4 py-2.5 text-sm text-ink focus:border-ink"
                                 />
                             </div>
                             <div>
-                                <label className="block text-slate-400 text-sm mb-1">
+                                <label className="block text-[10px] uppercase tracking-[0.18em] text-muted mb-1.5">
                                     Height (cm)
                                 </label>
                                 <input
@@ -273,13 +276,13 @@ const ProfilePage = () => {
                                             },
                                         })
                                     }
-                                    className="w-full bg-dark border border-border rounded-lg px-4 py-2 text-white focus:outline-none focus:border-primary"
+                                    className="w-full bg-canvas border border-border rounded-lg px-4 py-2.5 text-sm text-ink focus:border-ink"
                                 />
                             </div>
                         </div>
 
                         <div>
-                            <label className="block text-slate-400 text-sm mb-2">
+                            <label className="block text-[10px] uppercase tracking-[0.18em] text-muted mb-2">
                                 Fitness Goals
                             </label>
                             <div className="flex flex-wrap gap-2">
@@ -288,10 +291,10 @@ const ProfilePage = () => {
                                         key={goal}
                                         type="button"
                                         onClick={() => toggleGoal(goal)}
-                                        className={`px-3 py-1 rounded-full text-sm border transition ${
+                                        className={`px-3.5 py-1.5 rounded-full text-[10px] uppercase tracking-[0.14em] border transition ${
                                             formData.fitnessGoals.includes(goal)
-                                                ? 'bg-primary border-primary text-white'
-                                                : 'bg-dark border-border text-slate-400 hover:border-primary'
+                                                ? 'bg-cta border-cta text-cta-ink'
+                                                : 'bg-canvas border-border text-muted hover:border-ink hover:text-ink'
                                         }`}
                                     >
                                         {goal}
@@ -302,9 +305,9 @@ const ProfilePage = () => {
 
                         <button
                             onClick={handleSave}
-                            className="bg-primary text-white px-8 py-2 rounded-lg hover:opacity-90 transition"
+                            className="bg-cta text-cta-ink px-8 py-2.5 rounded-full text-[10px] font-semibold uppercase tracking-[0.18em] hover:opacity-85 transition"
                         >
-                            Save Changes
+                            Save Changes →
                         </button>
                     </div>
                 )}
@@ -312,13 +315,15 @@ const ProfilePage = () => {
 
             {/* Fitness Goals Display */}
             {profile?.fitnessGoals?.length > 0 && !editing && (
-                <div className="bg-card border border-border rounded-2xl p-6">
-                    <h2 className="text-white font-semibold mb-3">🎯 Fitness Goals</h2>
+                <div className="bg-card border border-border rounded-sm p-6">
+                    <h2 className="font-display font-bold text-sm uppercase tracking-wider text-ink mb-3">
+                        Fitness Goals
+                    </h2>
                     <div className="flex flex-wrap gap-2">
                         {profile.fitnessGoals.map((goal) => (
                             <span
                                 key={goal}
-                                className="bg-primary/20 text-primary border border-primary/30 px-3 py-1 rounded-full text-sm"
+                                className="bg-stone-soft text-ink border border-border px-3.5 py-1 rounded-full text-[10px] uppercase tracking-[0.14em]"
                             >
                                 {goal}
                             </span>
@@ -329,59 +334,72 @@ const ProfilePage = () => {
 
             {/* Metrics */}
             {(profile?.metrics?.weight > 0 || profile?.metrics?.height > 0) && (
-                <div className="bg-card border border-border rounded-2xl p-6">
-                    <h2 className="text-white font-semibold mb-4">📊 Physical Metrics</h2>
+                <div className="bg-card border border-border rounded-sm p-6">
+                    <h2 className="font-display font-bold text-sm uppercase tracking-wider text-ink mb-4">
+                        Physical Metrics
+                    </h2>
                     <div className="grid grid-cols-2 gap-4">
-                        <div className="bg-dark rounded-xl p-4 text-center">
-                            <p className="text-3xl font-bold text-primary">
+                        <div className="bg-cta text-cta-ink rounded-sm p-5 text-center">
+                            <p className="font-display text-3xl font-bold">
                                 {profile.metrics.weight}
                             </p>
-                            <p className="text-slate-400 text-sm mt-1">kg</p>
+                            <p className="opacity-70 text-[10px] uppercase tracking-[0.18em] mt-1">
+                                kg
+                            </p>
                         </div>
-                        <div className="bg-dark rounded-xl p-4 text-center">
-                            <p className="text-3xl font-bold text-secondary">
+                        <div className="bg-stone text-ink rounded-sm p-5 text-center border border-border">
+                            <p className="font-display text-3xl font-bold">
                                 {profile.metrics.height}
                             </p>
-                            <p className="text-slate-400 text-sm mt-1">cm</p>
+                            <p className="text-muted text-[10px] uppercase tracking-[0.18em] mt-1">
+                                cm
+                            </p>
                         </div>
                     </div>
                 </div>
             )}
 
             {/* Posts */}
-            <div className="bg-card border border-border rounded-2xl p-6">
-                <h2 className="text-white font-semibold mb-4">
-                    🏋️ Activity ({posts.length} posts)
-                </h2>
+            <div className="bg-card border border-border rounded-sm p-6">
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-border">
+                    <h2 className="font-display font-bold text-sm uppercase tracking-wider text-ink">
+                        Activity ({posts.length} posts)
+                    </h2>
+                    <span className="text-[10px] uppercase tracking-[0.18em] text-muted">
+                        TIMELINE
+                    </span>
+                </div>
                 {posts.length === 0 ? (
-                    <p className="text-slate-500 text-center py-8">No posts yet</p>
+                    <p className="text-muted text-xs uppercase tracking-[0.16em] text-center py-8">
+                        No posts yet
+                    </p>
                 ) : (
                     <div className="space-y-3">
                         {posts.map((post) => (
                             <div
                                 key={post._id}
-                                className="bg-dark border border-border rounded-xl p-4"
+                                className="bg-canvas border border-border rounded-sm p-4"
                             >
                                 <div className="flex items-center justify-between">
-                                    <span className="text-slate-400 text-xs">
+                                    <span className="text-muted text-[10px] uppercase tracking-[0.14em]">
                                         {new Date(post.createdAt).toLocaleDateString()}
                                     </span>
-                                    <span className="text-xs bg-primary/20 text-primary px-2 py-0.5 rounded-full">
+                                    <span className="text-[9px] uppercase tracking-[0.16em] bg-card border border-border text-ink px-2.5 py-0.5 rounded-full">
                                         {post.postType}
                                     </span>
                                 </div>
                                 {post.workout && (
-                                    <p className="text-white font-medium mt-1">
-                                        💪 {post.workout.title}
+                                    <p className="font-display text-ink font-bold text-sm uppercase tracking-wide mt-2">
+                                        {post.workout.title}
                                     </p>
                                 )}
                                 {post.caption && (
-                                    <p className="text-slate-300 text-sm mt-1">
+                                    <p className="text-ink/85 text-sm mt-1">
                                         {post.caption}
                                     </p>
                                 )}
-                                <div className="flex gap-4 mt-2 text-slate-500 text-sm">
-                                    <span>❤️ {post.likes?.length || 0}</span>
+                                <div className="flex gap-4 mt-2.5 text-muted text-xs">
+                                    <span>♡ {post.likes?.length || 0}</span>
                                     <span>💬 {post.comments?.length || 0}</span>
                                 </div>
                             </div>

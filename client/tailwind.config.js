@@ -1,16 +1,28 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  darkMode: 'class',
   content: [
     "./src/**/*.{js,jsx,ts,tsx}",
   ],
   theme: {
     extend: {
       colors: {
-        primary:   '#6366f1',
-        secondary: '#22c55e',
-        dark:      '#0f172a',
-        card:      '#1e293b',
-        border:    '#334155',
+        primary:      'var(--btn-bg)',
+        secondary:    '#16a34a',
+        dark:         'var(--bg-canvas)',
+        canvas:       'var(--bg-canvas)',
+        card:         'var(--bg-card)',
+        stone:        'var(--bg-stone)',
+        'stone-soft': 'var(--bg-stone-soft)',
+        ink:          'var(--text-ink)',
+        muted:        'var(--text-muted)',
+        border:       'var(--border-hairline)',
+        cta:          'var(--btn-bg)',
+        'cta-ink':    'var(--btn-text)',
+      },
+      fontFamily: {
+        display: ['Orbitron', 'Space Grotesk', 'sans-serif'],
+        sans:    ['Space Grotesk', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
       },
     },
   },

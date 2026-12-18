@@ -8,11 +8,11 @@ const MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snacks'];
 
 const MacroBar = ({ label, value, max, color }) => (
     <div>
-        <div className="flex justify-between text-sm mb-1">
-            <span className="text-slate-400">{label}</span>
-            <span className="text-white font-medium">{value}g</span>
+        <div className="flex justify-between text-[11px] uppercase tracking-[0.14em] mb-1.5">
+            <span className="text-muted">{label}</span>
+            <span className="text-ink font-semibold">{value}g / {max}g</span>
         </div>
-        <div className="h-2 bg-dark rounded-full overflow-hidden">
+        <div className="h-2 bg-stone-soft border border-border/60 rounded-full overflow-hidden">
             <div
                 className={`h-full rounded-full transition-all ${color}`}
                 style={{ width: `${Math.min((value / max) * 100, 100)}%` }}
@@ -113,50 +113,81 @@ const NutritionPage = () => {
     );
 
     return (
-        <div className="max-w-4xl mx-auto space-y-6">
+        <div className="max-w-5xl mx-auto space-y-8">
 
-            {/* Header */}
-            <div className="flex items-center justify-between flex-wrap gap-4">
-                <h1 className="text-3xl font-bold text-white">🥗 Nutrition</h1>
+            {/* Editorial Header */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border pb-6">
+                <div>
+                    <p className="text-[10px] uppercase tracking-[0.22em] text-muted">
+                        FUEL & MACRONUTRIENTS
+                    </p>
+                    <h1 className="font-display font-black text-3xl sm:text-5xl uppercase tracking-wide text-ink mt-1">
+                        NUTRITION
+                    </h1>
+                </div>
                 <input
                     type="date"
                     value={selectedDate}
                     onChange={(e) => setSelectedDate(e.target.value)}
-                    className="bg-card border border-border rounded-lg px-4 py-2 text-white focus:outline-none focus:border-primary"
+                    className="bg-card border border-border rounded-full px-5 py-2.5 text-xs uppercase tracking-[0.14em] text-ink focus:border-ink"
                 />
             </div>
 
             {/* Daily Summary */}
-            <div className="bg-card border border-border rounded-2xl p-6">
-                <h2 className="text-white font-semibold mb-4">📊 Daily Summary</h2>
+            <div className="bg-card border border-border rounded-sm p-6 sm:p-8">
+                <div className="flex items-center justify-between mb-6">
+                    <h2 className="font-display font-bold text-base uppercase tracking-wider text-ink">
+                        Daily Summary
+                    </h2>
+                    <span className="px-3 py-1 rounded-full bg-stone-soft border border-border text-[10px] uppercase tracking-[0.16em] text-muted">
+                        {selectedDate}
+                    </span>
+                </div>
+
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                     {[
-                        { label: 'Calories', value: totals.calories,      unit: 'kcal', color: 'text-orange-400' },
-                        { label: 'Protein',  value: totals.protein,       unit: 'g',    color: 'text-red-400'    },
-                        { label: 'Carbs',    value: totals.carbohydrates, unit: 'g',    color: 'text-yellow-400' },
-                        { label: 'Fat',      value: totals.fat,           unit: 'g',    color: 'text-blue-400'   },
+                        { label: 'Calories', value: totals.calories,      unit: 'kcal', dark: true  },
+                        { label: 'Protein',  value: totals.protein,       unit: 'g',    dark: false },
+                        { label: 'Carbs',    value: totals.carbohydrates, unit: 'g',    dark: false },
+                        { label: 'Fat',      value: totals.fat,           unit: 'g',    dark: true  },
                     ].map((macro) => (
-                        <div key={macro.label} className="bg-dark rounded-xl p-4 text-center">
-                            <p className={`text-2xl font-bold ${macro.color}`}>
-                                {macro.value}
-                            </p>
-                            <p className="text-slate-400 text-xs mt-1">
+                        <div
+                            key={macro.label}
+                            className={`rounded-sm p-5 border ${
+                                macro.dark
+                                    ? 'bg-cta border-cta text-cta-ink'
+                                    : 'bg-stone border-border text-ink'
+                            }`}
+                        >
+                            <p className={`text-[10px] uppercase tracking-[0.18em] ${
+                                macro.dark ? 'opacity-70' : 'text-muted'
+                            }`}>
                                 {macro.label} ({macro.unit})
+                            </p>
+                            <p className="font-display text-3xl font-bold mt-2">
+                                {macro.value}
                             </p>
                         </div>
                     ))}
                 </div>
 
-                <div className="space-y-3">
-                    <MacroBar label="Protein"       value={totals.protein}       max={200} color="bg-red-400"    />
-                    <MacroBar label="Carbohydrates" value={totals.carbohydrates} max={300} color="bg-yellow-400" />
-                    <MacroBar label="Fat"           value={totals.fat}           max={100} color="bg-blue-400"   />
+                <div className="space-y-4">
+                    <MacroBar label="Protein"       value={totals.protein}       max={200} color="bg-cta" />
+                    <MacroBar label="Carbohydrates" value={totals.carbohydrates} max={300} color="bg-neutral-500" />
+                    <MacroBar label="Fat"           value={totals.fat}           max={100} color="bg-amber-600" />
                 </div>
             </div>
 
             {/* Food Search */}
-            <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
-                <h2 className="text-white font-semibold">🔍 Add Food</h2>
+            <div className="bg-card border border-border rounded-sm p-6 sm:p-8 space-y-5">
+                <div className="flex items-center justify-between">
+                    <h2 className="font-display font-bold text-base uppercase tracking-wider text-ink">
+                        Add Food
+                    </h2>
+                    <span className="text-[10px] uppercase tracking-[0.18em] text-muted">
+                        DATABASE SEARCH
+                    </span>
+                </div>
 
                 {/* Meal Selector */}
                 <div className="flex gap-2 flex-wrap">
@@ -164,10 +195,10 @@ const NutritionPage = () => {
                         <button
                             key={meal}
                             onClick={() => setSelectedMeal(meal)}
-                            className={`px-4 py-1.5 rounded-full text-sm font-medium border transition ${
+                            className={`px-4 py-1.5 rounded-full text-[10px] uppercase tracking-[0.16em] font-medium border transition ${
                                 selectedMeal === meal
-                                    ? 'bg-primary border-primary text-white'
-                                    : 'bg-dark border-border text-slate-400 hover:border-primary'
+                                    ? 'bg-cta border-cta text-cta-ink'
+                                    : 'bg-canvas border-border text-muted hover:border-ink hover:text-ink'
                             }`}
                         >
                             {meal}
@@ -176,48 +207,46 @@ const NutritionPage = () => {
                 </div>
 
                 {/* Search Bar */}
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                     <input
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                         placeholder="Search food... e.g. banana, chicken"
-                        className="flex-1 bg-dark border border-border rounded-lg px-4 py-2 text-white focus:outline-none focus:border-primary"
+                        className="flex-1 bg-canvas border border-border rounded-full px-5 py-3 text-sm text-ink placeholder-muted/70 focus:border-ink"
                     />
                     <button
                         onClick={handleSearch}
                         disabled={searching}
-                        className="bg-primary text-white px-5 py-2 rounded-lg hover:opacity-90 transition disabled:opacity-50"
+                        className="bg-cta text-cta-ink px-7 py-3 rounded-full text-[10px] font-semibold uppercase tracking-[0.18em] hover:opacity-85 transition disabled:opacity-50 flex items-center justify-center"
                     >
-                        {searching ? <Spinner size="sm" /> : 'Search'}
+                        {searching ? <Spinner size="sm" light /> : 'Search'}
                     </button>
                 </div>
 
                 {/* Search Results */}
                 {searchResults.length > 0 && (
-                    <div className="space-y-2 max-h-64 overflow-y-auto">
+                    <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
                         {searchResults.map((food) => (
                             <div
                                 key={food.fdcId}
                                 onClick={() => setSelectedFood(food)}
-                                className={`p-3 rounded-xl border cursor-pointer transition ${
+                                className={`p-4 rounded-sm border cursor-pointer transition ${
                                     selectedFood?.fdcId === food.fdcId
-                                        ? 'border-primary bg-primary/10'
-                                        : 'border-border bg-dark hover:border-primary'
+                                        ? 'border-ink bg-stone'
+                                        : 'border-border bg-canvas hover:border-ink'
                                 }`}
                             >
-                                <div className="flex items-center justify-between">
-                                    <p className="text-white text-sm font-medium">
+                                <div className="flex items-center justify-between gap-2">
+                                    <p className="text-ink text-sm font-medium">
                                         {food.label}
                                     </p>
-                                    <span className="text-orange-400 text-sm font-bold">
+                                    <span className="px-2.5 py-0.5 rounded-full bg-card border border-border text-ink text-[11px] font-bold whitespace-nowrap">
                                         {food.nutrients.calories} kcal
                                     </span>
                                 </div>
-                                <p className="text-slate-500 text-xs mt-1">
-                                    P:{food.nutrients.protein}g ·
-                                    C:{food.nutrients.carbs}g ·
-                                    F:{food.nutrients.fat}g
+                                <p className="text-muted text-xs mt-1 uppercase tracking-[0.1em]">
+                                    P:{food.nutrients.protein}g · C:{food.nutrients.carbs}g · F:{food.nutrients.fat}g
                                     <span className="ml-1">(per 100g)</span>
                                 </p>
                             </div>
@@ -227,80 +256,86 @@ const NutritionPage = () => {
 
                 {/* Log Selected Food */}
                 {selectedFood && (
-                    <div className="bg-dark border border-primary rounded-xl p-4 space-y-3">
-                        <p className="text-white font-medium">
+                    <div className="bg-stone border border-ink rounded-sm p-5 space-y-4">
+                        <p className="text-ink font-semibold text-sm uppercase tracking-wide">
                             Selected: {selectedFood.label}
                         </p>
                         <div className="flex items-center gap-4">
                             <div className="flex-1">
-                                <label className="block text-slate-400 text-xs mb-1">
+                                <label className="block text-[10px] uppercase tracking-[0.18em] text-muted mb-1">
                                     Quantity (grams)
                                 </label>
                                 <input
                                     type="number"
                                     value={quantity}
                                     onChange={(e) => setQuantity(Number(e.target.value))}
-                                    className="w-full bg-card border border-border rounded-lg px-3 py-2 text-white focus:outline-none focus:border-primary"
+                                    className="w-full bg-card border border-border rounded-lg px-3.5 py-2 text-ink text-sm focus:border-ink"
                                 />
                             </div>
                             <div className="text-right">
-                                <p className="text-orange-400 font-bold text-lg">
+                                <p className="font-display text-ink font-bold text-xl">
                                     {Math.round(selectedFood.nutrients.calories * quantity / 100)} kcal
                                 </p>
-                                <p className="text-slate-400 text-xs">for {quantity}g</p>
+                                <p className="text-muted text-[10px] uppercase tracking-[0.14em]">
+                                    for {quantity}g
+                                </p>
                             </div>
                         </div>
                         <button
                             onClick={handleLogFood}
                             disabled={logging}
-                            className="w-full bg-primary text-white py-2 rounded-lg hover:opacity-90 transition disabled:opacity-50 flex items-center justify-center gap-2"
+                            className="w-full bg-cta text-cta-ink text-[10px] font-semibold uppercase tracking-[0.18em] py-3 rounded-full hover:opacity-85 transition disabled:opacity-50 flex items-center justify-center gap-2"
                         >
-                            {logging ? <Spinner size="sm" /> : `Add to ${selectedMeal}`}
+                            {logging ? <Spinner size="sm" light /> : `Add to ${selectedMeal} →`}
                         </button>
                     </div>
                 )}
             </div>
 
             {/* Daily Meals */}
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {MEALS.map((meal) => {
                     const entries = dailyLog?.grouped?.[meal] || [];
                     return (
                         <div
                             key={meal}
-                            className="bg-card border border-border rounded-2xl p-5"
+                            className="bg-card border border-border rounded-sm p-6"
                         >
-                            <div className="flex items-center justify-between mb-3">
-                                <h3 className="text-white font-semibold">{meal}</h3>
-                                <span className="text-slate-400 text-sm">
+                            <div className="flex items-center justify-between pb-3 mb-4 border-b border-border">
+                                <h3 className="font-display font-bold text-sm uppercase tracking-wider text-ink">
+                                    {meal}
+                                </h3>
+                                <span className="px-2.5 py-0.5 rounded-full bg-stone-soft border border-border text-[10px] uppercase tracking-[0.14em] text-ink font-semibold">
                                     {entries.reduce((a, e) => a + e.calories, 0)} kcal
                                 </span>
                             </div>
 
                             {entries.length === 0 ? (
-                                <p className="text-slate-600 text-sm">Nothing logged yet</p>
+                                <p className="text-muted text-xs uppercase tracking-[0.14em] py-4">
+                                    Nothing logged yet
+                                </p>
                             ) : (
                                 <div className="space-y-2">
                                     {entries.map((entry) => (
                                         <div
                                             key={entry._id}
-                                            className="flex items-center justify-between bg-dark rounded-lg px-4 py-2"
+                                            className="flex items-center justify-between bg-canvas border border-border/70 rounded-sm px-4 py-2.5"
                                         >
                                             <div>
-                                                <p className="text-white text-sm">{entry.foodName}</p>
-                                                <p className="text-slate-500 text-xs">
+                                                <p className="text-ink text-sm font-medium">{entry.foodName}</p>
+                                                <p className="text-muted text-[11px]">
                                                     {entry.quantity}{entry.unit} · P:{entry.protein}g C:{entry.carbohydrates}g F:{entry.fat}g
                                                 </p>
                                             </div>
                                             <div className="flex items-center gap-3">
-                                                <span className="text-orange-400 text-sm font-medium">
+                                                <span className="text-ink text-xs font-semibold">
                                                     {entry.calories} kcal
                                                 </span>
                                                 <button
                                                     onClick={() => handleDelete(entry._id)}
-                                                    className="text-slate-600 hover:text-red-400 transition"
+                                                    className="text-muted hover:text-red-500 transition text-sm"
                                                 >
-                                                    ×
+                                                    ✕
                                                 </button>
                                             </div>
                                         </div>

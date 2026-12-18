@@ -135,14 +135,25 @@ const WorkoutPage = () => {
     );
 
     return (
-        <div className="max-w-4xl mx-auto space-y-6">
+        <div className="max-w-5xl mx-auto space-y-8">
 
-            {/* Header */}
-            <div className="flex items-center justify-between">
-                <h1 className="text-3xl font-bold text-white">💪 Workouts</h1>
+            {/* Editorial Header */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border pb-6">
+                <div>
+                    <p className="text-[10px] uppercase tracking-[0.22em] text-muted">
+                        TRAINING ARCHIVE
+                    </p>
+                    <h1 className="font-display font-black text-3xl sm:text-5xl uppercase tracking-wide text-ink mt-1">
+                        WORKOUTS
+                    </h1>
+                </div>
                 <button
                     onClick={() => setShowLogger(!showLogger)}
-                    className="bg-primary text-white px-6 py-2 rounded-lg hover:opacity-90 transition"
+                    className={`px-6 py-3 rounded-full text-[10px] font-semibold uppercase tracking-[0.18em] transition ${
+                        showLogger
+                            ? 'bg-card border border-border text-ink hover:border-ink'
+                            : 'bg-cta text-cta-ink hover:opacity-85'
+                    }`}
                 >
                     {showLogger ? 'Cancel' : '+ Log Workout'}
                 </button>
@@ -150,23 +161,30 @@ const WorkoutPage = () => {
 
             {/* Workout Logger Form */}
             {showLogger && (
-                <div className="bg-card border border-border rounded-2xl p-6 space-y-5">
-                    <h2 className="text-xl font-semibold text-white">New Workout Session</h2>
+                <div className="bg-card border border-border rounded-sm p-6 sm:p-8 space-y-6">
+                    <div className="flex items-center justify-between border-b border-border pb-4">
+                        <h2 className="font-display font-bold text-lg uppercase tracking-wider text-ink">
+                            New Workout Session
+                        </h2>
+                        <span className="text-[10px] uppercase tracking-[0.18em] text-muted">
+                            SESSION BUILDER
+                        </span>
+                    </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-slate-400 text-sm mb-1">
+                            <label className="block text-[10px] uppercase tracking-[0.18em] text-muted mb-1.5">
                                 Session Title *
                             </label>
                             <input
                                 value={title}
                                 onChange={(e) => setTitle(e.target.value)}
                                 placeholder="e.g. Push Day"
-                                className="w-full bg-dark border border-border rounded-lg px-4 py-2 text-white focus:outline-none focus:border-primary"
+                                className="w-full bg-canvas border border-border rounded-lg px-4 py-2.5 text-sm text-ink focus:border-ink transition"
                             />
                         </div>
                         <div>
-                            <label className="block text-slate-400 text-sm mb-1">
+                            <label className="block text-[10px] uppercase tracking-[0.18em] text-muted mb-1.5">
                                 Duration (minutes)
                             </label>
                             <input
@@ -174,25 +192,26 @@ const WorkoutPage = () => {
                                 value={duration}
                                 onChange={(e) => setDuration(e.target.value)}
                                 placeholder="e.g. 60"
-                                className="w-full bg-dark border border-border rounded-lg px-4 py-2 text-white focus:outline-none focus:border-primary"
+                                className="w-full bg-canvas border border-border rounded-lg px-4 py-2.5 text-sm text-ink focus:border-ink transition"
                             />
                         </div>
                     </div>
 
                     {/* Muscle Group Filter */}
                     <div>
-                        <label className="block text-slate-400 text-sm mb-2">
+                        <label className="block text-[10px] uppercase tracking-[0.18em] text-muted mb-2">
                             Filter by muscle group
                         </label>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-1.5">
                             {MUSCLE_GROUPS.map((mg) => (
                                 <button
                                     key={mg}
+                                    type="button"
                                     onClick={() => setFilter(mg)}
-                                    className={`px-3 py-1 rounded-full text-xs border transition ${
+                                    className={`px-3.5 py-1.5 rounded-full text-[10px] uppercase tracking-[0.16em] border transition ${
                                         filter === mg
-                                            ? 'bg-primary border-primary text-white'
-                                            : 'bg-dark border-border text-slate-400 hover:border-primary'
+                                            ? 'bg-cta border-cta text-cta-ink'
+                                            : 'bg-canvas border-border text-muted hover:border-ink hover:text-ink'
                                     }`}
                                 >
                                     {mg}
@@ -206,13 +225,13 @@ const WorkoutPage = () => {
                         {logItems.map((item, itemIdx) => (
                             <div
                                 key={itemIdx}
-                                className="bg-dark border border-border rounded-xl p-4 space-y-3"
+                                className="bg-stone-soft border border-border rounded-sm p-4 sm:p-5 space-y-4"
                             >
                                 <div className="flex items-center gap-3">
                                     <select
                                         value={item.exerciseId}
                                         onChange={(e) => updateExercise(itemIdx, e.target.value)}
-                                        className="flex-1 bg-card border border-border rounded-lg px-3 py-2 text-white focus:outline-none focus:border-primary"
+                                        className="flex-1 bg-card border border-border rounded-lg px-3.5 py-2.5 text-sm text-ink focus:border-ink"
                                     >
                                         <option value="">Select exercise...</option>
                                         {filteredExercises.map((ex) => (
@@ -223,8 +242,9 @@ const WorkoutPage = () => {
                                     </select>
                                     {logItems.length > 1 && (
                                         <button
+                                            type="button"
                                             onClick={() => removeExercise(itemIdx)}
-                                            className="text-red-400 hover:text-red-300 text-xl"
+                                            className="w-9 h-9 rounded-full border border-border bg-card text-muted hover:text-red-500 hover:border-red-400 flex items-center justify-center transition"
                                         >
                                             ×
                                         </button>
@@ -233,7 +253,7 @@ const WorkoutPage = () => {
 
                                 {/* Sets */}
                                 <div className="space-y-2">
-                                    <div className="grid grid-cols-4 gap-2 text-slate-500 text-xs px-1">
+                                    <div className="grid grid-cols-4 gap-2 text-muted text-[10px] uppercase tracking-[0.16em] px-1">
                                         <span>Set</span>
                                         <span>Reps</span>
                                         <span>Weight (kg)</span>
@@ -241,8 +261,8 @@ const WorkoutPage = () => {
                                     </div>
                                     {item.sets.map((set, setIdx) => (
                                         <div key={setIdx} className="grid grid-cols-4 gap-2 items-center">
-                                            <span className="text-slate-400 text-sm text-center">
-                                                {setIdx + 1}
+                                            <span className="text-ink font-display font-bold text-xs pl-2">
+                                                0{setIdx + 1}
                                             </span>
                                             <input
                                                 type="number"
@@ -251,7 +271,7 @@ const WorkoutPage = () => {
                                                     updateSet(itemIdx, setIdx, 'reps', e.target.value)
                                                 }
                                                 placeholder="10"
-                                                className="bg-card border border-border rounded px-2 py-1 text-white text-sm focus:outline-none focus:border-primary"
+                                                className="bg-card border border-border rounded-lg px-3 py-1.5 text-ink text-sm focus:border-ink"
                                             />
                                             <input
                                                 type="number"
@@ -260,12 +280,13 @@ const WorkoutPage = () => {
                                                     updateSet(itemIdx, setIdx, 'weight', e.target.value)
                                                 }
                                                 placeholder="0"
-                                                className="bg-card border border-border rounded px-2 py-1 text-white text-sm focus:outline-none focus:border-primary"
+                                                className="bg-card border border-border rounded-lg px-3 py-1.5 text-ink text-sm focus:border-ink"
                                             />
                                             {item.sets.length > 1 && (
                                                 <button
+                                                    type="button"
                                                     onClick={() => removeSet(itemIdx, setIdx)}
-                                                    className="text-red-400 text-sm hover:text-red-300"
+                                                    className="text-muted text-sm hover:text-red-500 justify-self-end px-2"
                                                 >
                                                     ×
                                                 </button>
@@ -274,8 +295,9 @@ const WorkoutPage = () => {
                                     ))}
                                 </div>
                                 <button
+                                    type="button"
                                     onClick={() => addSet(itemIdx)}
-                                    className="text-primary text-sm hover:underline"
+                                    className="text-[10px] uppercase tracking-[0.18em] font-semibold text-ink hover:underline"
                                 >
                                     + Add Set
                                 </button>
@@ -284,98 +306,117 @@ const WorkoutPage = () => {
                     </div>
 
                     <button
+                        type="button"
                         onClick={addExercise}
-                        className="w-full border border-dashed border-border text-slate-400 py-3 rounded-xl hover:border-primary hover:text-primary transition"
+                        className="w-full border border-dashed border-border text-muted text-xs uppercase tracking-[0.18em] py-3.5 rounded-sm hover:border-ink hover:text-ink transition"
                     >
                         + Add Exercise
                     </button>
 
                     <div>
-                        <label className="block text-slate-400 text-sm mb-1">Notes</label>
+                        <label className="block text-[10px] uppercase tracking-[0.18em] text-muted mb-1.5">
+                            Notes
+                        </label>
                         <textarea
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}
                             placeholder="How did it feel?"
                             rows={2}
-                            className="w-full bg-dark border border-border rounded-lg px-4 py-2 text-white focus:outline-none focus:border-primary resize-none"
+                            className="w-full bg-canvas border border-border rounded-lg px-4 py-2.5 text-sm text-ink focus:border-ink resize-none"
                         />
                     </div>
 
                     <button
                         onClick={handleSubmit}
                         disabled={saving}
-                        className="w-full bg-primary text-white font-semibold py-3 rounded-lg hover:opacity-90 transition disabled:opacity-50 flex items-center justify-center gap-2"
+                        className="w-full bg-cta text-cta-ink text-xs font-semibold uppercase tracking-[0.18em] py-3.5 rounded-full hover:opacity-85 transition disabled:opacity-50 flex items-center justify-center gap-2"
                     >
-                        {saving ? <Spinner size="sm" /> : '💾 Save Workout'}
+                        {saving ? <Spinner size="sm" light /> : 'Save Workout →'}
                     </button>
                 </div>
             )}
 
             {/* Workout History */}
             <div className="space-y-4">
-                <h2 className="text-xl font-semibold text-white">
-                    History ({workouts.length})
-                </h2>
+                <div className="flex items-center justify-between">
+                    <h2 className="font-display font-bold text-lg uppercase tracking-wider text-ink">
+                        History ({workouts.length})
+                    </h2>
+                    <span className="text-[10px] uppercase tracking-[0.18em] text-muted">
+                        CHRONOLOGICAL
+                    </span>
+                </div>
 
                 {workouts.length === 0 ? (
-                    <div className="bg-card border border-border rounded-2xl p-12 text-center">
-                        <p className="text-slate-500 text-lg mb-4">No workouts yet</p>
+                    <div className="bg-stone border border-border rounded-sm p-12 text-center">
+                        <p className="font-display font-bold text-lg uppercase tracking-wider text-ink mb-2">
+                            No Workouts Logged
+                        </p>
+                        <p className="text-muted text-xs uppercase tracking-[0.16em] mb-6">
+                            Start tracking your strength and conditioning sessions
+                        </p>
                         <button
                             onClick={() => setShowLogger(true)}
-                            className="bg-primary text-white px-8 py-3 rounded-lg hover:opacity-90 transition"
+                            className="bg-cta text-cta-ink text-[10px] font-semibold uppercase tracking-[0.18em] px-8 py-3 rounded-full hover:opacity-85 transition"
                         >
                             Log Your First Workout
                         </button>
                     </div>
                 ) : (
-                    workouts.map((workout) => (
-                        <div
-                            key={workout._id}
-                            className="bg-card border border-border rounded-2xl p-5"
-                        >
-                            <div className="flex items-start justify-between">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {workouts.map((workout) => (
+                            <div
+                                key={workout._id}
+                                className="bg-card border border-border rounded-sm p-6 flex flex-col justify-between hover:border-ink transition"
+                            >
                                 <div>
-                                    <h3 className="text-white font-semibold text-lg">
-                                        {workout.title}
-                                    </h3>
-                                    <p className="text-slate-400 text-sm mt-1">
-                                        📅 {new Date(workout.date).toLocaleDateString()} ·
-                                        ⏱ {workout.durationMinutes} min ·
-                                        🏋️ {workout.exercises.length} exercises
-                                    </p>
-                                </div>
-                                <button
-                                    onClick={() => handleDelete(workout._id)}
-                                    className="text-slate-500 hover:text-red-400 transition text-sm"
-                                >
-                                    🗑
-                                </button>
-                            </div>
-
-                            <div className="mt-4 space-y-2">
-                                {workout.exercises.map((ex, i) => (
-                                    <div
-                                        key={i}
-                                        className="flex items-center justify-between bg-dark rounded-lg px-4 py-2"
-                                    >
-                                        <span className="text-white text-sm">
-                                            {ex.exercise?.name || 'Exercise'}
-                                        </span>
-                                        <span className="text-slate-400 text-xs">
-                                            {ex.sets.length} sets ·{' '}
-                                            {ex.sets.reduce((a, s) => a + (s.reps || 0), 0)} total reps
-                                        </span>
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div>
+                                            <span className="inline-block px-2.5 py-0.5 rounded-full bg-stone-soft border border-border text-[9px] uppercase tracking-[0.16em] text-muted mb-2">
+                                                {new Date(workout.date).toLocaleDateString()}
+                                            </span>
+                                            <h3 className="font-display font-bold text-lg uppercase tracking-wide text-ink">
+                                                {workout.title}
+                                            </h3>
+                                            <p className="text-muted text-xs mt-1 uppercase tracking-[0.12em]">
+                                                {workout.durationMinutes} min · {workout.exercises.length} exercises
+                                            </p>
+                                        </div>
+                                        <button
+                                            onClick={() => handleDelete(workout._id)}
+                                            aria-label="Delete workout"
+                                            className="w-8 h-8 rounded-full border border-border text-muted hover:text-red-500 hover:border-red-400 flex items-center justify-center text-xs transition"
+                                        >
+                                            ✕
+                                        </button>
                                     </div>
-                                ))}
-                            </div>
 
-                            {workout.notes && (
-                                <p className="text-slate-400 text-sm mt-3 italic">
-                                    "{workout.notes}"
-                                </p>
-                            )}
-                        </div>
-                    ))
+                                    <div className="mt-4 space-y-2">
+                                        {workout.exercises.map((ex, i) => (
+                                            <div
+                                                key={i}
+                                                className="flex items-center justify-between bg-canvas border border-border/70 rounded-sm px-3.5 py-2"
+                                            >
+                                                <span className="text-ink text-xs font-medium">
+                                                    {ex.exercise?.name || 'Exercise'}
+                                                </span>
+                                                <span className="text-muted text-[11px] uppercase tracking-[0.1em]">
+                                                    {ex.sets.length} sets ·{' '}
+                                                    {ex.sets.reduce((a, s) => a + (s.reps || 0), 0)} reps
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {workout.notes && (
+                                    <p className="text-muted text-xs mt-4 pt-3 border-t border-border italic">
+                                        "{workout.notes}"
+                                    </p>
+                                )}
+                            </div>
+                        ))}
+                    </div>
                 )}
             </div>
         </div>
