@@ -111,7 +111,7 @@ const sendRegisterOtp = async (req, res) => {
                     expiresAt: new Date(Date.now() + OTP_TTL_MS),
                 },
             },
-            { upsert: true, new: true }
+            { upsert: true, returnDocument: 'after' }
         );
 
         let delivery;
@@ -225,7 +225,7 @@ const sendPasswordResetOtp = async (req, res) => {
                     expiresAt: new Date(Date.now() + OTP_TTL_MS),
                 },
             },
-            { upsert: true, new: true }
+            { upsert: true, returnDocument: 'after' }
         );
 
         let delivery;

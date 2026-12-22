@@ -1,8 +1,9 @@
+const axios      = require('axios');
 const nodemailer = require('nodemailer');
 
 let cachedTransporter = null;
 
-const getEmailConfig = () => {
+const getSmtpConfig = () => {
     const user = process.env.EMAIL_USER;
     const pass = process.env.EMAIL_PASS;
     if (!user || !pass) return null;
@@ -18,16 +19,34 @@ const getEmailConfig = () => {
 const getTransporter = (config) => {
     if (!cachedTransporter) {
         cachedTransporter = nodemailer.createTransport({
-            host:   config.host,
-            port:   config.port,
-            secure: config.secure,
-            auth:   config.auth,
+            host:              config.host,
+            port:              config.port,
+            secure:            config.secure,
+            auth:              config.auth,
+            connectionTimeout: 10000,
+            greetingTimeout:   10000,
+            socketTimeout:     10000,
         });
     }
     return cachedTransporter;
 };
 
-const sendOtpEmail = async ({ to, otp, purpose }) => {
+const parseSender = (rawFrom) => {
+    const fallbackEmail = process.env.EMAIL_USER || '';
+    if (!rawFrom) {
+        return { name: 'FITAPP', email: fallbackEmail };
+    }
+    const match = rawFrom.match(/^(.*?)\s*<([^>]+)>$/);
+    if (match) {
+        return {
+            name:  match[1].replace(/^"|"$/g, '').trim() || 'FITAPP',
+            email: match[2].trim(),
+        };
+    }
+    return { name: 'FITAPP', email: rawFrom.trim() };
+};
+
+const buildOtpContent = ({ otp, purpose }) => {
     const isReset = purpose === 'reset_password';
     const subject = isReset
         ? 'Your FITAPP password reset code'
@@ -36,20 +55,6 @@ const sendOtpEmail = async ({ to, otp, purpose }) => {
     const intro   = isReset
         ? 'Use the 6-digit code below to reset your FITAPP password. It expires in 10 minutes.'
         : 'Use the 6-digit code below to finish creating your FITAPP account. It expires in 10 minutes.';
-
-    const config = getEmailConfig();
-
-    if (!config) {
-        if (process.env.NODE_ENV !== 'production') {
-            console.log(`\n[DEV EMAIL] To: ${to} | Purpose: ${purpose} | OTP: ${otp}\n`);
-            return { delivered: false, devFallback: true };
-        }
-        const err = new Error('Email service is not configured. Please set EMAIL_USER and EMAIL_PASS.');
-        err.statusCode = 503;
-        throw err;
-    }
-
-    const transporter = getTransporter(config);
 
     const html = `
         <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 28px; border: 1px solid #e5e5e5; border-radius: 6px; color: #111;">
@@ -73,15 +78,95 @@ const sendOtpEmail = async ({ to, otp, purpose }) => {
         </div>
     `;
 
-    await transporter.sendMail({
-        from: config.from,
-        to,
-        subject,
-        text: `${heading}\n\n${intro}\n\nOTP: ${otp}\n\nIf you did not request this, you can safely ignore this email.`,
-        html,
-    });
+    const text = `${heading}\n\n${intro}\n\nOTP: ${otp}\n\nIf you did not request this, you can safely ignore this email.`;
+    return { subject, html, text };
+};
 
-    return { delivered: true, devFallback: false };
+// 1. Brevo HTTPS API (recommended on Render Free Tier — works over port 443)
+const sendViaBrevo = async ({ to, subject, html, text }) => {
+    const sender = parseSender(process.env.EMAIL_FROM || process.env.BREVO_SENDER_EMAIL);
+    if (!sender.email) {
+        const err = new Error('Set EMAIL_FROM (or EMAIL_USER) to your verified Brevo sender email.');
+        err.statusCode = 503;
+        throw err;
+    }
+
+    await axios.post(
+        'https://api.brevo.com/v3/smtp/email',
+        {
+            sender,
+            to: [{ email: to }],
+            subject,
+            htmlContent: html,
+            textContent: text,
+        },
+        {
+            headers: {
+                'api-key':      process.env.BREVO_API_KEY,
+                'Content-Type': 'application/json',
+            },
+            timeout: 10000,
+        }
+    );
+};
+
+// 2. Resend HTTPS API (alternative — works over port 443)
+const sendViaResend = async ({ to, subject, html, text }) => {
+    const from = process.env.EMAIL_FROM || 'FITAPP <onboarding@resend.dev>';
+    await axios.post(
+        'https://api.resend.com/emails',
+        {
+            from,
+            to: [to],
+            subject,
+            html,
+            text,
+        },
+        {
+            headers: {
+                Authorization:  `Bearer ${process.env.RESEND_API_KEY}`,
+                'Content-Type': 'application/json',
+            },
+            timeout: 10000,
+        }
+    );
+};
+
+const sendOtpEmail = async ({ to, otp, purpose }) => {
+    const { subject, html, text } = buildOtpContent({ otp, purpose });
+
+    // Prefer HTTPS APIs (Render Free Tier blocks outbound SMTP ports 25, 465, 587)
+    if (process.env.BREVO_API_KEY) {
+        await sendViaBrevo({ to, subject, html, text });
+        return { delivered: true, provider: 'brevo', devFallback: false };
+    }
+
+    if (process.env.RESEND_API_KEY) {
+        await sendViaResend({ to, subject, html, text });
+        return { delivered: true, provider: 'resend', devFallback: false };
+    }
+
+    const smtpConfig = getSmtpConfig();
+    if (smtpConfig) {
+        const transporter = getTransporter(smtpConfig);
+        await transporter.sendMail({
+            from: smtpConfig.from,
+            to,
+            subject,
+            text,
+            html,
+        });
+        return { delivered: true, provider: 'smtp', devFallback: false };
+    }
+
+    if (process.env.NODE_ENV !== 'production') {
+        console.log(`\n[DEV EMAIL] To: ${to} | Purpose: ${purpose} | OTP: ${otp}\n`);
+        return { delivered: false, provider: 'console', devFallback: true };
+    }
+
+    const err = new Error('Email service is not configured. Please set BREVO_API_KEY (recommended on Render) or SMTP credentials.');
+    err.statusCode = 503;
+    throw err;
 };
 
 module.exports = { sendOtpEmail };
