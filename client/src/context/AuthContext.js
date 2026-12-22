@@ -26,27 +26,31 @@ export const AuthProvider = ({ children }) => {
         initAuth();
     }, []);
 
-    const login = async (credentials) => {
-        const { data } = await authAPI.login(credentials);
+    const storeSession = (data) => {
         localStorage.setItem('token', data.token);
         localStorage.setItem('user',  JSON.stringify(data));
         setUser(data);
         return data;
     };
 
+    const login = async (credentials) => {
+        const { data } = await authAPI.login(credentials);
+        return storeSession(data);
+    };
+
     const register = async (userData) => {
         const { data } = await authAPI.register(userData);
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('user',  JSON.stringify(data));
-        setUser(data);
-        return data;
+        return storeSession(data);
     };
+
+    const verifyRegisterOtp = async (payload) => {
+        const { data } = await authAPI.verifyRegisterOtp(payload);
+        return storeSession(data);
+    };
+
     const guestLogin = async (name) => {
         const { data } = await authAPI.guest(name);
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('user',  JSON.stringify(data));
-        setUser(data);
-        return data;
+        return storeSession(data);
     };
 
     const logout = () => {
@@ -61,7 +65,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, loading, login, register, guestLogin, logout, updateUser }}>
+        <AuthContext.Provider value={{ user, loading, login, register, verifyRegisterOtp, guestLogin, logout, updateUser }}>
             {children}
         </AuthContext.Provider>
     );

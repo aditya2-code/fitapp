@@ -8,6 +8,15 @@ const MUSCLE_GROUPS = [
     'All','Chest','Back','Legs',
     'Shoulders','Arms','Core','Cardio','Full Body',
 ];
+const EXERCISE_MUSCLE_GROUPS = MUSCLE_GROUPS.filter((mg) => mg !== 'All');
+const CUSTOM_EXERCISE_VALUE = '__custom__';
+
+const makeEmptyItem = (defaultExerciseId = CUSTOM_EXERCISE_VALUE, defaultMuscleGroup = 'Full Body') => ({
+    exerciseId:        defaultExerciseId,
+    customName:        '',
+    customMuscleGroup: defaultMuscleGroup,
+    sets:              [{ reps: '', weight: '' }],
+});
 
 const WorkoutPage = () => {
     const { user } = useAuth();
@@ -22,7 +31,7 @@ const WorkoutPage = () => {
     const [duration, setDuration] = useState('');
     const [notes,    setNotes]    = useState('');
     const [logItems, setLogItems] = useState([
-        { exerciseId: '', sets: [{ reps: '', weight: '' }] },
+        makeEmptyItem(''),
     ]);
     const [saving, setSaving] = useState(false);
 
@@ -34,6 +43,13 @@ const WorkoutPage = () => {
             ]);
             setWorkouts(workoutsRes.data);
             setExercises(exercisesRes.data);
+            setLogItems((prev) => {
+                if (prev.length === 1 && !prev[0].exerciseId) {
+                    const firstId = exercisesRes.data[0]?._id || CUSTOM_EXERCISE_VALUE;
+                    return [makeEmptyItem(firstId)];
+                }
+                return prev;
+            });
         } catch {
             toast.error('Failed to load data');
         } finally {
@@ -64,7 +80,9 @@ const WorkoutPage = () => {
     };
 
     const addExercise = () => {
-        setLogItems([...logItems, { exerciseId: '', sets: [{ reps: '', weight: '' }] }]);
+        const defaultId = filteredExercises[0]?._id || CUSTOM_EXERCISE_VALUE;
+        const defaultMg = filter !== 'All' ? filter : 'Full Body';
+        setLogItems([...logItems, makeEmptyItem(defaultId, defaultMg)]);
     };
 
     const removeExercise = (idx) => {
@@ -74,33 +92,81 @@ const WorkoutPage = () => {
     const updateExercise = (idx, value) => {
         const updated = [...logItems];
         updated[idx].exerciseId = value;
+        if (value === CUSTOM_EXERCISE_VALUE && !updated[idx].customMuscleGroup) {
+            updated[idx].customMuscleGroup = filter !== 'All' ? filter : 'Full Body';
+        }
+        setLogItems(updated);
+    };
+
+    const updateCustomField = (idx, field, value) => {
+        const updated = [...logItems];
+        updated[idx][field] = value;
         setLogItems(updated);
     };
 
     const handleSubmit = async () => {
         if (!title.trim()) return toast.error('Workout title is required');
-        if (logItems.some((item) => !item.exerciseId))
-            return toast.error('Please select an exercise for each row');
+        if (logItems.some((item) => !item.exerciseId)) {
+            return toast.error('Please select or enter an exercise for each row');
+        }
+        if (logItems.some((item) => item.exerciseId === CUSTOM_EXERCISE_VALUE && !item.customName?.trim())) {
+            return toast.error('Please enter a name for each custom exercise');
+        }
 
         setSaving(true);
         try {
+            const createdList = [];
+            const nameCache = new Map(
+                exercises.map((ex) => [ex.name.trim().toLowerCase(), ex._id])
+            );
+
+            const resolvedExercises = [];
+            for (const item of logItems) {
+                let finalExerciseId = item.exerciseId;
+
+                if (item.exerciseId === CUSTOM_EXERCISE_VALUE) {
+                    const cleanName = item.customName.trim();
+                    const key = cleanName.toLowerCase();
+
+                    if (nameCache.has(key)) {
+                        finalExerciseId = nameCache.get(key);
+                    } else {
+                        const createdRes = await exerciseAPI.create({
+                            name:        cleanName,
+                            muscleGroup: item.customMuscleGroup || 'Full Body',
+                        });
+                        finalExerciseId = createdRes.data._id;
+                        nameCache.set(key, finalExerciseId);
+                        createdList.push(createdRes.data);
+                    }
+                }
+
+                resolvedExercises.push({
+                    exercise: finalExerciseId,
+                    sets:     item.sets.map((s) => ({
+                        reps:   parseInt(s.reps)     || 0,
+                        weight: parseFloat(s.weight) || 0,
+                    })),
+                });
+            }
+
             const payload = {
                 title,
                 durationMinutes: parseInt(duration) || 0,
                 notes,
-                exercises: logItems.map((item) => ({
-                    exercise: item.exerciseId,
-                    sets:     item.sets.map((s) => ({
-                        reps:   parseInt(s.reps)    || 0,
-                        weight: parseFloat(s.weight) || 0,
-                    })),
-                })),
+                exercises: resolvedExercises,
             };
 
             const res = await workoutAPI.create(payload);
+            const updatedExercises = createdList.length > 0
+                ? [...exercises, ...createdList]
+                : exercises;
+            if (createdList.length > 0) {
+                setExercises(updatedExercises);
+            }
             setWorkouts([res.data, ...workouts]);
             setShowLogger(false);
-            resetForm();
+            resetForm(updatedExercises);
             toast.success('Workout logged! 💪');
         } catch (err) {
             toast.error(err.response?.data?.message || 'Failed to save workout');
@@ -109,9 +175,10 @@ const WorkoutPage = () => {
         }
     };
 
-    const resetForm = () => {
+    const resetForm = (exerciseList = exercises) => {
         setTitle(''); setDuration(''); setNotes('');
-        setLogItems([{ exerciseId: '', sets: [{ reps: '', weight: '' }] }]);
+        const defaultId = exerciseList[0]?._id || CUSTOM_EXERCISE_VALUE;
+        setLogItems([makeEmptyItem(defaultId)]);
     };
 
     const handleDelete = async (id) => {
@@ -233,12 +300,25 @@ const WorkoutPage = () => {
                                         onChange={(e) => updateExercise(itemIdx, e.target.value)}
                                         className="flex-1 bg-card border border-border rounded-lg px-3.5 py-2.5 text-sm text-ink focus:border-ink"
                                     >
-                                        <option value="">Select exercise...</option>
-                                        {filteredExercises.map((ex) => (
-                                            <option key={ex._id} value={ex._id}>
-                                                {ex.name} ({ex.muscleGroup})
-                                            </option>
-                                        ))}
+                                        <option value={CUSTOM_EXERCISE_VALUE}>
+                                            + Enter custom exercise...
+                                        </option>
+                                        {(() => {
+                                            const options = [...filteredExercises];
+                                            if (
+                                                item.exerciseId &&
+                                                item.exerciseId !== CUSTOM_EXERCISE_VALUE &&
+                                                !options.some((ex) => ex._id === item.exerciseId)
+                                            ) {
+                                                const current = exercises.find((ex) => ex._id === item.exerciseId);
+                                                if (current) options.unshift(current);
+                                            }
+                                            return options.map((ex) => (
+                                                <option key={ex._id} value={ex._id}>
+                                                    {ex.name} ({ex.muscleGroup})
+                                                </option>
+                                            ));
+                                        })()}
                                     </select>
                                     {logItems.length > 1 && (
                                         <button
@@ -250,6 +330,29 @@ const WorkoutPage = () => {
                                         </button>
                                     )}
                                 </div>
+
+                                {item.exerciseId === CUSTOM_EXERCISE_VALUE && (
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                        <input
+                                            type="text"
+                                            value={item.customName || ''}
+                                            onChange={(e) => updateCustomField(itemIdx, 'customName', e.target.value)}
+                                            placeholder="Enter custom exercise name"
+                                            className="sm:col-span-2 bg-card border border-border rounded-lg px-3.5 py-2 text-sm text-ink focus:border-ink"
+                                        />
+                                        <select
+                                            value={item.customMuscleGroup || 'Full Body'}
+                                            onChange={(e) => updateCustomField(itemIdx, 'customMuscleGroup', e.target.value)}
+                                            className="bg-card border border-border rounded-lg px-3 py-2 text-sm text-ink focus:border-ink"
+                                        >
+                                            {EXERCISE_MUSCLE_GROUPS.map((mg) => (
+                                                <option key={mg} value={mg}>
+                                                    {mg}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                )}
 
                                 {/* Sets */}
                                 <div className="space-y-2">

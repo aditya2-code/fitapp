@@ -2,10 +2,14 @@ import axiosInstance from './axiosConfig';
 
 // ── Auth ───────────────────────────────────────────────────────
 export const authAPI = {
-    register: (data) => axiosInstance.post('/auth/register', data),
-    login:    (data) => axiosInstance.post('/auth/login', data),
-    guest:    (name) => axiosInstance.post('/auth/guest', { name }),
-    getMe:    ()     => axiosInstance.get('/auth/me'),
+    register:          (data)  => axiosInstance.post('/auth/register', data),
+    sendRegisterOtp:   (data)  => axiosInstance.post('/auth/register/send-otp', data),
+    verifyRegisterOtp: (data)  => axiosInstance.post('/auth/register/verify-otp', data),
+    forgotPassword:    (email) => axiosInstance.post('/auth/forgot-password', { email }),
+    resetPassword:     (data)  => axiosInstance.post('/auth/reset-password', data),
+    login:             (data)  => axiosInstance.post('/auth/login', data),
+    guest:             (name)  => axiosInstance.post('/auth/guest', { name }),
+    getMe:             ()      => axiosInstance.get('/auth/me'),
 };
 
 // ── Users ──────────────────────────────────────────────────────
@@ -42,11 +46,14 @@ export const exerciseAPI = {
 
 // ── Nutrition ──────────────────────────────────────────────────
 export const nutritionAPI = {
-    search:     (query)               => axiosInstance.get(`/nutrition/search?q=${query}`),
-    logFood:    (data)                => axiosInstance.post('/nutrition/log', data),
-    getDailyLog:(userId, date)        => axiosInstance.get(`/nutrition/log/${userId}/${date}`),
-    deleteEntry:(entryId)             => axiosInstance.delete(`/nutrition/log/${entryId}`),
-    getSummary: (userId, start, end)  => axiosInstance.get(
+    search:          (query)              => axiosInstance.get(`/nutrition/search?q=${encodeURIComponent(query)}`),
+    getCustomFoods:  ()                   => axiosInstance.get('/nutrition/custom-foods'),
+    createCustomFood:(data)               => axiosInstance.post('/nutrition/custom-foods', data),
+    deleteCustomFood:(id)                 => axiosInstance.delete(`/nutrition/custom-foods/${id}`),
+    logFood:         (data)               => axiosInstance.post('/nutrition/log', data),
+    getDailyLog:     (userId, date)       => axiosInstance.get(`/nutrition/log/${userId}/${date}`),
+    deleteEntry:     (entryId)            => axiosInstance.delete(`/nutrition/log/${entryId}`),
+    getSummary:      (userId, start, end) => axiosInstance.get(
         `/nutrition/summary/${userId}?startDate=${start}&endDate=${end}`
     ),
 };

@@ -45,6 +45,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: '',          // Firebase token, added in Phase 8
     },
+    // ── Email Verification ─────────────────────────────
+    isEmailVerified: {
+      type:    Boolean,
+      default: false,
+    },
     // ── Guest accounts ─────────────────────────────────
     isGuest: {
       type:    Boolean,

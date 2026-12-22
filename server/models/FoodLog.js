@@ -17,7 +17,7 @@ const foodLogSchema = new mongoose.Schema(
       enum: ['Breakfast', 'Lunch', 'Dinner', 'Snacks'],
     },
 
-    // ── Food details from Edamam API ───────────────────
+    // ── Food details ────────────────────────────────────
     foodName: {
       type: String,
       required: true,
@@ -28,7 +28,11 @@ const foodLogSchema = new mongoose.Schema(
     },
     unit: {
       type: String,
-      default: 'g',         // 'g', 'oz', 'cup', 'piece'
+      default: 'g',         // 'g', 'roti', 'katori', 'bowl', 'piece', 'cup', etc.
+    },
+    grams: {
+      type: Number,         // resolved total weight in grams (optional for legacy logs)
+      default: null,
     },
 
     // ── Macros (for the logged quantity) ───────────────
