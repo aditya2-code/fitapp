@@ -8,6 +8,7 @@ const {
   followUser,
   unfollowUser,
   searchUsers,
+  deleteAccount,
 } = require('../controllers/userController');
 
 const { protect }              = require('../middleware/authMiddleware');
@@ -20,5 +21,6 @@ router.put('/:id',             protect, updateUserProfile);     // PUT /api/user
 router.post('/:id/upload',     protect, uploadMiddleware, uploadProfilePicture); // POST /api/users/:id/upload
 router.post('/:id/follow',     protect, followUser);            // POST /api/users/:id/follow
 router.delete('/:id/unfollow', protect, unfollowUser);          // DELETE /api/users/:id/unfollow
+router.delete('/:id',          protect, deleteAccount);         // DELETE /api/users/:id
 
 module.exports = router;

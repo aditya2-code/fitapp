@@ -12,6 +12,7 @@ const LoginPage = () => {
     const [mode, setMode]               = useState('login'); // 'login' | 'forgot' | 'reset'
     const [formData, setFormData]       = useState({ email: '', password: '' });
     const [loading, setLoading]         = useState(false);
+    const [loginError, setLoginError]   = useState('');
     const [guestName, setGuestName]     = useState('');
     const [guestLoading, setGuestLoading] = useState(false);
 
@@ -35,18 +36,24 @@ const LoginPage = () => {
     }, [cooldown]);
 
     const handleChange = (e) => {
+        if (loginError) setLoginError('');
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setLoginError('');
         setLoading(true);
         try {
             await login(formData);
             toast.success('Welcome back!');
             navigate('/dashboard');
         } catch (error) {
-            toast.error(error.response?.data?.message || 'Login failed');
+            const msg = error.response?.status === 401
+                ? 'Wrong email or password'
+                : (error.response?.data?.message || 'Login failed');
+            setLoginError(msg);
+            toast.error(msg);
         } finally {
             setLoading(false);
         }
@@ -262,6 +269,15 @@ const LoginPage = () => {
                                             className="w-full bg-canvas border border-border rounded-lg px-4 py-3 text-sm text-ink placeholder-muted/60 focus:border-ink transition"
                                         />
                                     </div>
+
+                                    {loginError && (
+                                        <div
+                                            role="alert"
+                                            className="bg-red-500/10 border border-red-500/40 text-red-500 text-xs rounded-lg px-4 py-2.5"
+                                        >
+                                            {loginError}
+                                        </div>
+                                    )}
 
                                     <button
                                         type="submit"

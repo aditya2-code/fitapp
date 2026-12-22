@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useParams }                                 from 'react-router-dom';
+import { useParams, useNavigate }                    from 'react-router-dom';
 import { useAuth }                                   from '../../context/AuthContext';
 import { userAPI, postAPI }                          from '../../api';
 import Spinner                                       from '../../components/common/Spinner';
@@ -11,17 +11,20 @@ const FITNESS_GOALS = [
 ];
 
 const ProfilePage = () => {
-    const { id }                              = useParams();
-    const { user: currentUser, updateUser }   = useAuth();
-    const isOwnProfile                        = currentUser._id === id;
-    const fileRef                             = useRef();
+    const { id }                                      = useParams();
+    const navigate                                    = useNavigate();
+    const { user: currentUser, updateUser, logout }   = useAuth();
+    const isOwnProfile                                = currentUser._id === id;
+    const fileRef                                     = useRef();
 
-    const [profile,   setProfile]   = useState(null);
-    const [posts,     setPosts]     = useState([]);
-    const [loading,   setLoading]   = useState(true);
-    const [editing,   setEditing]   = useState(false);
-    const [uploading, setUploading] = useState(false);
-    const [following, setFollowing] = useState(false);
+    const [profile,       setProfile]       = useState(null);
+    const [posts,         setPosts]         = useState([]);
+    const [loading,       setLoading]       = useState(true);
+    const [editing,       setEditing]       = useState(false);
+    const [uploading,     setUploading]     = useState(false);
+    const [following,     setFollowing]     = useState(false);
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [deleting,      setDeleting]      = useState(false);
     const [formData,  setFormData]  = useState({
         name: '', fitnessGoals: [],
         metrics: { weight: '', height: '' },
@@ -121,6 +124,20 @@ const ProfilePage = () => {
                 ? prev.fitnessGoals.filter((g) => g !== goal)
                 : [...prev.fitnessGoals, goal],
         }));
+    };
+
+    const handleDeleteAccount = async () => {
+        setDeleting(true);
+        try {
+            await userAPI.deleteAccount(id);
+            logout();
+            toast.success('Account deleted');
+            navigate('/login');
+        } catch (err) {
+            toast.error(err.response?.data?.message || 'Failed to delete account');
+        } finally {
+            setDeleting(false);
+        }
     };
 
     if (loading) return (
@@ -407,6 +424,56 @@ const ProfilePage = () => {
                     </div>
                 )}
             </div>
+            {/* Danger Zone (own profile only) */}
+            {isOwnProfile && (
+                <div className="bg-card border border-red-500/30 rounded-sm p-6 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 className="font-display font-bold text-sm uppercase tracking-wider text-red-500">
+                                Delete Account
+                            </h2>
+                            <p className="text-muted text-xs mt-1">
+                                Permanently delete your account, workouts, nutrition logs, and posts. This cannot be undone.
+                            </p>
+                        </div>
+                        {!confirmDelete && (
+                            <button
+                                type="button"
+                                onClick={() => setConfirmDelete(true)}
+                                className="px-6 py-2.5 rounded-full border border-red-500/50 text-red-500 text-[10px] font-semibold uppercase tracking-[0.18em] hover:bg-red-500 hover:text-white transition whitespace-nowrap"
+                            >
+                                Delete Account
+                            </button>
+                        )}
+                    </div>
+
+                    {confirmDelete && (
+                        <div className="bg-red-500/10 border border-red-500/30 rounded-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <p className="text-xs text-ink font-medium">
+                                Are you sure? All your data will be permanently removed.
+                            </p>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    disabled={deleting}
+                                    onClick={() => setConfirmDelete(false)}
+                                    className="px-4 py-2 rounded-full border border-border bg-card text-ink text-[10px] font-semibold uppercase tracking-[0.16em] hover:border-ink transition disabled:opacity-50"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={deleting}
+                                    onClick={handleDeleteAccount}
+                                    className="px-5 py-2 rounded-full bg-red-600 text-white text-[10px] font-semibold uppercase tracking-[0.16em] hover:bg-red-700 transition disabled:opacity-50 flex items-center gap-2"
+                                >
+                                    {deleting ? <Spinner size="sm" light /> : 'Yes, Delete'}
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            )}
         </div>
     );
 };

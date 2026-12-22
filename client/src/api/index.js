@@ -21,6 +21,7 @@ export const userAPI = {
     }),
     follow:       (id)       => axiosInstance.post(`/users/${id}/follow`),
     unfollow:     (id)       => axiosInstance.delete(`/users/${id}/unfollow`),
+    deleteAccount:(id)       => axiosInstance.delete(`/users/${id}`),
     search:       (query)    => axiosInstance.get(`/users/search?q=${query}`),
 };
 

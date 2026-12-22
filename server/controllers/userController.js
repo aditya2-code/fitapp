@@ -1,4 +1,11 @@
-const User = require('../models/User');
+const User         = require('../models/User');
+const Workout      = require('../models/Workout');
+const FoodLog      = require('../models/FoodLog');
+const FoodItem     = require('../models/FoodItem');
+const Exercise     = require('../models/Exercise');
+const Post         = require('../models/Post');
+const Notification = require('../models/Notification');
+const Otp          = require('../models/Otp');
 const { createNotification } = require('./notificationController');
 const { cloudinary } = require('../config/cloudinary');
 
@@ -242,6 +249,67 @@ const searchUsers = async (req, res) => {
   }
 };
 
+// ─────────────────────────────────────────────────────────────
+// @desc    Delete logged-in user's account and related data
+// @route   DELETE /api/users/:id
+// @access  Private
+// ─────────────────────────────────────────────────────────────
+const deleteAccount = async (req, res) => {
+  try {
+    if (req.user._id.toString() !== req.params.id) {
+      return res.status(403).json({ message: 'Not authorized to delete this account' });
+    }
+
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    // Best-effort Cloudinary cleanup
+    if (user.profilePicture) {
+      try {
+        const urlParts = user.profilePicture.split('/');
+        const fileName = urlParts[urlParts.length - 1].split('.')[0];
+        const publicId = `fitness-app/profiles/${fileName}`;
+        await cloudinary.uploader.destroy(publicId);
+      } catch (cloudErr) {
+        console.error('Cloudinary delete warning:', cloudErr.message);
+      }
+    }
+
+    const userId = user._id;
+
+    await Promise.all([
+      Workout.deleteMany({ user: userId }),
+      FoodLog.deleteMany({ user: userId }),
+      FoodItem.deleteMany({ isCustom: true, createdBy: userId }),
+      Exercise.deleteMany({ isCustom: true, createdBy: userId }),
+      Post.deleteMany({ user: userId }),
+      Notification.deleteMany({ $or: [{ recipient: userId }, { sender: userId }] }),
+      Otp.deleteMany({ email: user.email }),
+      User.updateMany(
+        { $or: [{ followers: userId }, { following: userId }] },
+        { $pull: { followers: userId, following: userId } }
+      ),
+      Post.updateMany(
+        { likes: userId },
+        { $pull: { likes: userId } }
+      ),
+      Post.updateMany(
+        { 'comments.user': userId },
+        { $pull: { comments: { user: userId } } }
+      ),
+    ]);
+
+    await user.deleteOne();
+
+    res.status(200).json({ message: 'Account deleted successfully' });
+  } catch (error) {
+    console.error('Delete account error:', error.message);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
 module.exports = {
   getUserProfile,
   updateUserProfile,
@@ -249,4 +317,5 @@ module.exports = {
   followUser,
   unfollowUser,
   searchUsers,
+  deleteAccount,
 };
