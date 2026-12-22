@@ -123,7 +123,9 @@ const sendRegisterOtp = async (req, res) => {
             return res.status(emailErr.statusCode || 500).json({
                 message: emailErr.statusCode === 503
                     ? emailErr.message
-                    : 'Failed to send verification email. Please try again.',
+                    : process.env.NODE_ENV !== 'production'
+                        ? `Failed to send verification email: ${emailErr.message}`
+                        : 'Failed to send verification email. Please try again.',
             });
         }
 
@@ -237,7 +239,9 @@ const sendPasswordResetOtp = async (req, res) => {
             return res.status(emailErr.statusCode || 500).json({
                 message: emailErr.statusCode === 503
                     ? emailErr.message
-                    : 'Failed to send reset email. Please try again.',
+                    : process.env.NODE_ENV !== 'production'
+                        ? `Failed to send reset email: ${emailErr.message}`
+                        : 'Failed to send reset email. Please try again.',
             });
         }
 

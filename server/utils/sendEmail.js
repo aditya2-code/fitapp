@@ -32,18 +32,19 @@ const getTransporter = (config) => {
 };
 
 const parseSender = (rawFrom) => {
-    const fallbackEmail = process.env.EMAIL_USER || '';
+    const fallbackEmail = (process.env.EMAIL_USER || '').trim().replace(/^["']|["']$/g, '');
     if (!rawFrom) {
         return { name: 'FITAPP', email: fallbackEmail };
     }
-    const match = rawFrom.match(/^(.*?)\s*<([^>]+)>$/);
+    const cleaned = rawFrom.trim().replace(/^["']|["']$/g, '');
+    const match = cleaned.match(/^(.*?)\s*<([^>]+)>$/);
     if (match) {
         return {
             name:  match[1].replace(/^"|"$/g, '').trim() || 'FITAPP',
             email: match[2].trim(),
         };
     }
-    return { name: 'FITAPP', email: rawFrom.trim() };
+    return { name: 'FITAPP', email: cleaned };
 };
 
 const buildOtpContent = ({ otp, purpose }) => {
@@ -91,23 +92,32 @@ const sendViaBrevo = async ({ to, subject, html, text }) => {
         throw err;
     }
 
-    await axios.post(
-        'https://api.brevo.com/v3/smtp/email',
-        {
-            sender,
-            to: [{ email: to }],
-            subject,
-            htmlContent: html,
-            textContent: text,
-        },
-        {
-            headers: {
-                'api-key':      process.env.BREVO_API_KEY,
-                'Content-Type': 'application/json',
+    try {
+        await axios.post(
+            'https://api.brevo.com/v3/smtp/email',
+            {
+                sender,
+                to: [{ email: to }],
+                subject,
+                htmlContent: html,
+                textContent: text,
             },
-            timeout: 10000,
-        }
-    );
+            {
+                headers: {
+                    'api-key':      process.env.BREVO_API_KEY.trim(),
+                    'Content-Type': 'application/json',
+                },
+                timeout: 10000,
+            }
+        );
+    } catch (error) {
+        const providerMsg = error.response?.data?.message || error.message;
+        const status      = error.response?.status;
+        console.error(`Brevo API error (${status || 'network'}):`, providerMsg);
+        const err = new Error(providerMsg);
+        err.statusCode = status === 401 ? 500 : 500;
+        throw err;
+    }
 };
 
 // 2. Resend HTTPS API (alternative — works over port 443)
